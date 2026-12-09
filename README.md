@@ -1,11 +1,13 @@
 
-  # Color Change on Click
+# ColorFlow 2.0 Demo
 
-  This is a code bundle for Color Change on Click. The original project is available at https://www.figma.com/design/30l5OEj2cyYJqPC57MlUR9/Color-Change-on-Click.
+Try ColorFlow palettes and layer labels on a sample composition in the browser. The guided demo covers selection, recoloring, randomizing, deselecting, and changing the composition background.
 
-  ## Running the code
+## Running the demo
 
-  Run `npm i` to install the dependencies.
+```sh
+npm install
+npm run dev
+```
 
-  Run `npm run dev` to start the development server.
-  
+Use `npm run build` to build the deployable site in `dist/`. The root route works both as a standalone page and in the ColorFlow product-page iframe. See [attributions](ATTRIBUTIONS.md) for design references and licenses.
