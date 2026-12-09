@@ -1,48 +1,62 @@
 import { Eye, EyeOff, RotateCcw } from "lucide-react";
-import { useRef, useState, type PointerEvent } from "react";
+import { AnimatePresence } from "motion/react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Onboarding, { type OnboardingStep } from "./Onboarding";
-import PalettePanel from "./PalettePanel";
+import PalettePanel, { type ColorSource, type LabelAction, type LabelGesture } from "./PalettePanel";
 import WelcomeOverlay from "./WelcomeOverlay";
 
 const FRAME_WIDTH = 600;
 const FRAME_HEIGHT = 400;
 
 const INITIAL_LAYERS = [
-  { id: "1", name: "Shape Layer 1", fill: "#B875E8", label: "#A492F5", visible: true, x: 105, y: 78, width: 160, height: 160, rotation: -9 },
-  { id: "2", name: "Shape Layer 2", fill: "#6F7CFF", label: "#67AAFF", visible: true, x: 337, y: 136, width: 146, height: 146, rotation: 11 },
-  { id: "3", name: "Shape Layer 3", fill: "#58C9B9", label: "#67C39A", visible: true, x: 185, y: 267, width: 177, height: 74, rotation: -4 },
+  { id: "1", name: "Shape Layer 1", fill: "#A779C2", stroke: "", label: "#6C5CB5", visible: true, shy: false, x: 105, y: 78, width: 160, height: 160, rotation: -9 },
+  { id: "2", name: "Shape Layer 2", fill: "#6888BD", stroke: "", label: "#4A87AD", visible: true, shy: false, x: 337, y: 136, width: 146, height: 146, rotation: 11 },
+  { id: "3", name: "Shape Layer 3", fill: "#69AAB0", stroke: "", label: "#4A9E9B", visible: true, shy: false, x: 185, y: 267, width: 177, height: 74, rotation: -4 },
 ];
 
 export default function AfterEffectsLayout() {
   const [layers, setLayers] = useState(INITIAL_LAYERS);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [background, setBackground] = useState("#19191F");
+  const [selection, setSelection] = useState<string[]>([]);
+  const [soloIds, setSoloIds] = useState<string[]>([]);
+  const [background, setBackground] = useState("#1B1921");
   const [showWelcome, setShowWelcome] = useState(true);
+  const [revealed, setRevealed] = useState(false);
   const [step, setStep] = useState<OnboardingStep | null>(null);
+  const [tutorialRun, setTutorialRun] = useState(0);
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string; clientX: number; clientY: number; x: number; y: number; moved: boolean }>();
   const skipPointerClick = useRef(false);
-  const selected = layers.find((layer) => layer.id === selectedId);
+  const selected = layers.find((layer) => selection.includes(layer.id));
+  const sceneColors = [...new Set([...layers.flatMap((layer) => [layer.fill, layer.stroke]).filter(Boolean), background])];
+
+  useEffect(() => {
+    const workspace = workspaceRef.current;
+    if (workspace) workspace.inert = !revealed;
+    if (revealed) headingRef.current?.focus({ preventScroll: true });
+  }, [revealed]);
 
   function startDemo() {
-    setSelectedId(null);
+    setSelection([]);
+    setTutorialRun((run) => run + 1);
     setStep(0);
     setShowWelcome(false);
   }
 
   function selectLayer(id: string) {
-    setSelectedId(id);
-    setStep((current) => current === 0 ? 1 : current);
+    setSelection([id]);
+    setStep((current) => current === 0 ? 1 : current === 4 ? 3 : current);
   }
 
   function deselect() {
-    setSelectedId(null);
-    setStep((current) => current === 3 ? 4 : current);
+    setSelection([]);
+    setStep((current) => current === 3 ? 4 : current === 1 || current === 2 ? 0 : current);
   }
 
-  function applyColor(color: string, source: "swatch" | "random") {
+  function applyColor(color: string, source: ColorSource, stroke = false) {
     if (selected) {
-      setLayers((current) => current.map((layer) => layer.id === selected.id ? { ...layer, fill: color } : layer));
+      setLayers((current) => current.map((layer) => selection.includes(layer.id) ? { ...layer, [stroke ? "stroke" : "fill"]: color } : layer));
       setStep((current) => {
         if (current === 1 && source === "swatch") return 2;
         if (current === 2 && source === "random") return 3;
@@ -54,9 +68,29 @@ export default function AfterEffectsLayout() {
     }
   }
 
-  function applyLabel(color: string) {
-    if (!selected) return;
-    setLayers((current) => current.map((layer) => layer.id === selected.id ? { ...layer, label: color } : layer));
+  function swapColors() {
+    setLayers((current) => current.map((layer) => selection.includes(layer.id) ? { ...layer, fill: layer.stroke || background, stroke: layer.fill } : layer));
+  }
+
+  function applyLabel(color: string, gesture: LabelGesture) {
+    if (gesture === "select") {
+      setSelection(layers.filter((layer) => layer.label === color && !layer.shy).map((layer) => layer.id));
+      return;
+    }
+    if (gesture === "shy") {
+      const matching = layers.filter((layer) => layer.label === color);
+      const hide = matching.some((layer) => !layer.shy);
+      setLayers((current) => current.map((layer) => layer.label === color ? { ...layer, shy: hide } : layer));
+      if (hide) setSelection((current) => current.filter((id) => !matching.some((layer) => layer.id === id)));
+      return;
+    }
+    setLayers((current) => current.map((layer) => selection.includes(layer.id) ? { ...layer, label: color } : layer));
+  }
+
+  function changeLayerActions(action: LabelAction) {
+    if (action === "solo") setSoloIds((current) => current.length ? [] : selection);
+    if (action === "invert") setSelection(layers.filter((layer) => !layer.shy && !selection.includes(layer.id)).map((layer) => layer.id));
+    if (action === "organize") setLayers((current) => current.map((layer) => ({ ...layer, label: "#6C5CB5" })));
   }
 
   function toggleVisibility(id: string) {
@@ -89,10 +123,9 @@ export default function AfterEffectsLayout() {
     drag.current = undefined;
   }
 
-  if (showWelcome) return <WelcomeOverlay onStart={startDemo} />;
-
   return (
-    <main className="demo">
+    <main className="demo-shell">
+      <div className="demo" ref={workspaceRef} aria-hidden={!revealed}>
       <header className="demo-header">
         <a className="demo-brand" href="https://aescripts.com/colorflow/" target="_blank" rel="noreferrer">
           <strong>ColorFlow</strong><span>2.0</span>
@@ -103,23 +136,24 @@ export default function AfterEffectsLayout() {
           </button>
         )}
       </header>
-      {step !== null && <Onboarding step={step} onSkip={() => setStep(null)} />}
+      <div className="demo-guide-slot">{step !== null && <Onboarding step={step} onSkip={() => setStep(null)} />}</div>
       <div className="demo-workspace">
         <section className="demo-card demo-composition" aria-labelledby="demo-composition-title" data-highlight={step === 0 || step === 3}>
           <div className="demo-card-bar">
-            <h2 id="demo-composition-title">Composition</h2>
-            <button className="demo-tool" type="button" onClick={deselect}>Deselect layers</button>
+            <h2 id="demo-composition-title" ref={headingRef} tabIndex={-1}>Composition</h2>
+            <button className="demo-tool" type="button" data-guide={step === 3} onClick={deselect}>Deselect layers</button>
           </div>
           <div className="demo-stage">
             <div className="demo-canvas" ref={frameRef} style={{ backgroundColor: background }} data-testid="composition">
               <button className="demo-background" type="button" aria-label="Deselect layers on canvas" onClick={deselect} tabIndex={-1} />
-              {layers.slice().reverse().filter((layer) => layer.visible).map((layer) => (
+              {layers.slice().reverse().filter((layer) => layer.visible && (!soloIds.length || soloIds.includes(layer.id))).map((layer) => (
                 <button
                   key={layer.id}
                   className="demo-shape"
                   type="button"
                   aria-label={`Select ${layer.name}`}
-                  aria-pressed={selectedId === layer.id}
+                  aria-pressed={selection.includes(layer.id)}
+                  data-guide={step === 0 && layer.id === "1"}
                   onClick={(event) => {
                     if (event.detail === 0 || !skipPointerClick.current) selectLayer(layer.id);
                   }}
@@ -129,6 +163,7 @@ export default function AfterEffectsLayout() {
                   onPointerCancel={endDrag}
                   style={{
                     backgroundColor: layer.fill,
+                    borderColor: layer.stroke || "transparent",
                     left: `${layer.x / FRAME_WIDTH * 100}%`,
                     top: `${layer.y / FRAME_HEIGHT * 100}%`,
                     width: `${layer.width / FRAME_WIDTH * 100}%`,
@@ -141,11 +176,17 @@ export default function AfterEffectsLayout() {
           </div>
         </section>
         <PalettePanel
-          selectedLayer={selected?.name}
+          hasSelection={Boolean(selected)}
           color={selected?.fill ?? background}
-          highlighted={step === 1 || step === 2 || step === 4}
+          step={step}
+          tutorialRun={tutorialRun}
+          sceneColors={sceneColors}
+          solo={soloIds.length > 0}
+          onTutorial={startDemo}
           onColorChange={applyColor}
+          onSwap={swapColors}
           onLabelChange={applyLabel}
+          onLabelAction={changeLayerActions}
         />
       </div>
       <section className="demo-card demo-timeline" aria-labelledby="demo-timeline-title">
@@ -153,12 +194,12 @@ export default function AfterEffectsLayout() {
           <h2 id="demo-timeline-title">Timeline</h2>
           <span className="demo-timecode">0:00:00:00</span>
         </header>
-        {layers.map((layer) => (
-          <div className="demo-layer" data-selected={selectedId === layer.id} key={layer.id}>
+        {layers.filter((layer) => !layer.shy).map((layer) => (
+          <div className="demo-layer" data-selected={selection.includes(layer.id)} key={layer.id}>
             <button className="demo-icon" type="button" aria-label={`${layer.visible ? "Hide" : "Show"} ${layer.name}`} onClick={() => toggleVisibility(layer.id)}>
               {layer.visible ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
             </button>
-            <button className="demo-layer-select" type="button" aria-pressed={selectedId === layer.id} onClick={() => selectLayer(layer.id)}>
+            <button className="demo-layer-select" type="button" aria-pressed={selection.includes(layer.id)} onClick={() => selectLayer(layer.id)}>
               <span className="demo-layer-dot" style={{ backgroundColor: layer.label }} aria-hidden="true" />
               <span>{layer.name}</span>
               <span className="demo-layer-track" style={{ backgroundColor: layer.label }} aria-hidden="true" />
@@ -166,6 +207,10 @@ export default function AfterEffectsLayout() {
           </div>
         ))}
       </section>
+      </div>
+      <AnimatePresence onExitComplete={() => setRevealed(true)}>
+        {showWelcome && <WelcomeOverlay onStart={startDemo} />}
+      </AnimatePresence>
     </main>
   );
 }

@@ -2,6 +2,6 @@ This Figma Make file includes components from [shadcn/ui](https://ui.shadcn.com/
 
 This Figma Make file includes photos from [Unsplash](https://unsplash.com) used under [license](https://unsplash.com/license).
 
-The demo uses the ColorFlow 2.0 launch artwork and adapts the desktop extension’s palette panel, including its Palette and Labels switcher, preview swatches, full palette view, and Random action. The demo’s panel uses Radix Tabs for accessible tab interactions.
+The demo adapts the ColorFlow 2.0 desktop extension’s command strip, footer, Palette and Labels switcher, hex readout, and full-palette hover motion from its panel HTML and CSS. Hue sorting and color variations use the extension’s HSV conversion code. Radix Tabs, Select and Dialog handle browser keyboard interactions.
 
-The start button’s press scale and reduced-motion handling are adapted from [beUI Expanding Arrow Button](https://github.com/starc007/ui-components/blob/e83fb8f5eedae401562895af2402adef2ec8a62f/components/motion/expanding-arrow-button.tsx) under the [MIT license](licenses/beUI-MIT.txt).
+The animated shapes and five walkthrough steps build on the [original ColorFlow demo](https://github.com/theomiranda/ColorflowDemo/tree/5b799e9/src/app/components). The start button’s press scale and reduced-motion handling are adapted from [beUI Expanding Arrow Button](https://github.com/starc007/ui-components/blob/e83fb8f5eedae401562895af2402adef2ec8a62f/components/motion/expanding-arrow-button.tsx) under the [MIT license](licenses/beUI-MIT.txt).
