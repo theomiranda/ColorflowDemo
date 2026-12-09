@@ -71,24 +71,43 @@ body { min-width: 0; font-size: 14px; }
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(90deg, #130d19c4 0%, #130d1980 42%, #130d1926 100%);
+  background: linear-gradient(90deg, #130d19d1 0%, #130d198a 44%, #130d1942 100%);
 }
 .demo-welcome-content {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr);
   align-items: center;
-  gap: 16px;
-  width: min(86%, 940px);
+  gap: clamp(21px, 4vw, 48px);
+  width: min(87%, 960px);
   padding-block: 24px;
 }
 .demo-welcome-copy { grid-area: 1 / 1; }
-.demo-welcome-shapes { width: min(100%, 400px, 59svh); justify-self: center; aspect-ratio: 1.28; position: relative; }
-.demo-welcome-shape { position: absolute; border-radius: 19%; box-shadow: 0 16px 42px #0c081c67; }
-.demo-welcome-shape > div {
-  height: 100%;
-  border-radius: inherit;
-  box-shadow: inset 0 1px #ffffff55, inset 0 -1px #17122440;
-  background-image: linear-gradient(155deg, #fff4, transparent 42%, #220e4229);
+.demo-welcome-product {
+  width: min(100%, 500px, 101svh);
+  justify-self: center;
+  padding: 12px 6% 12% 0;
+}
+.demo-welcome-product-frame {
+  position: relative;
+  transform: perspective(1100px) rotateY(-9deg) rotateZ(-5deg);
+  transition: transform 560ms var(--demo-ease);
+}
+.demo-welcome-content:has(.demo-start:is(:hover, :focus-visible)) .demo-welcome-product-frame {
+  transform: perspective(1100px) translateY(-5px) rotateY(-5deg) rotateZ(-3deg);
+}
+.demo-welcome-product img {
+  display: block;
+  height: auto;
+  border: 1px solid #e1c9ed4d;
+  border-radius: 9px;
+  box-shadow: 0 2px 6px #0b041b82, 0 19px 39px #0b041b79;
+}
+.demo-welcome-panel { width: 100%; }
+.demo-welcome-mini {
+  position: absolute;
+  width: 68%;
+  right: -5%;
+  bottom: -16%;
 }
 .demo-welcome h1 { margin: 0; }
 .demo-welcome h1 img { display: block; width: min(100%, 440px); height: auto; }
@@ -441,9 +460,9 @@ body { min-width: 0; font-size: 14px; }
 @media (max-width: 600px) {
   .demo-welcome-plates { object-position: 70% center; }
   .demo-welcome::before { background: linear-gradient(0deg, #130d19c9, #130d1973 48%, #130d192e); }
-  .demo-welcome-content { grid-template-columns: minmax(0, 1fr); max-width: 350px; gap: 28px; text-align: center; }
+  .demo-welcome-content { grid-template-columns: minmax(0, 1fr); max-width: 350px; gap: 26px; text-align: center; }
   .demo-welcome-copy { grid-area: auto; }
-  .demo-welcome-shapes { width: min(92%, 274px, 41svh); }
+  .demo-welcome-product { width: min(96%, 310px); padding-block: 6px 12%; }
   .demo-welcome h1 img { width: 100%; }
   .demo-welcome p { margin-block: 12px 21px; }
 }
@@ -466,4 +485,7 @@ body { min-width: 0; font-size: 14px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .demo-welcome-content:has(.demo-start:is(:hover, :focus-visible)) .demo-welcome-product-frame {
+    transform: perspective(1100px) rotateY(-9deg) rotateZ(-5deg);
+  }
 }
