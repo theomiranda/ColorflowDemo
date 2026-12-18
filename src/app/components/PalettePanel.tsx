@@ -6,7 +6,7 @@ import {
   Grid2X2, ListFilter, PencilLine, PieChart, Plus, Search, Settings, Shuffle, Tag, Trash2, X,
 } from "lucide-react";
 import { useRef, useState, type ChangeEvent, type MouseEvent } from "react";
-import type { OnboardingStep } from "./Onboarding";
+import { GuidePointer, type OnboardingStep } from "./Onboarding";
 import { colorsFromImage, fromHsv, parseHex, toHsv } from "./paletteColors";
 
 const PALETTES = [
@@ -72,7 +72,7 @@ export default function PalettePanel({
   hasSelection, color, step, tutorialRun, sceneColors, solo, onTutorial, onColorChange, onSwap, onLabelChange, onLabelAction,
 }: PalettePanelProps) {
   const [palettes, setPalettes] = useState(PALETTES);
-  const [active, setActive] = useState(PALETTES[0].id);
+  const [active, setActive] = useState("synthwave");
   const [view, setView] = useState<PaletteView>("bands");
   const [labelView, setLabelView] = useState<PaletteView>("grid");
   const [dialog, setDialog] = useState<PanelDialog | null>(null);
@@ -205,7 +205,7 @@ export default function PalettePanel({
   return (
     <Tabs.Root key={tutorialRun} className="demo-card demo-panel" defaultValue="palette" data-highlight={step === 1 || step === 2 || step === 4}>
       <header className="demo-card-bar demo-panel-bar">
-        <span className="demo-panel-title">ColorFlow <span>2.0</span></span>
+        <span className="demo-panel-title">ColorFlow <span>2</span></span>
         <Tabs.List className="demo-mode-switch" aria-label="ColorFlow modes">
           <Tabs.Trigger value="palette"><Grid2X2 size={12} aria-hidden="true" /> Palette</Tabs.Trigger>
           <Tabs.Trigger value="labels"><Tag size={12} aria-hidden="true" /> Labels</Tabs.Trigger>
@@ -252,11 +252,11 @@ export default function PalettePanel({
             </div>
           </div>
           <div className="demo-swatches" data-view={view} data-guide={step === 1 || step === 4}>
-            {colors.map((swatch) => (
+            {colors.map((swatch, index) => (
               <div key={swatch} className="demo-swatch" style={{ backgroundColor: swatch }} data-current={color === swatch}
                 onMouseLeave={() => setCopied((current) => current === swatch ? null : current)}>
                 <button className="demo-swatch-apply" type="button" aria-label={"Apply " + swatch} aria-pressed={color === swatch}
-                  onClick={(event) => onColorChange(swatch, "swatch", event.shiftKey)} />
+                  onClick={(event) => onColorChange(swatch, "swatch", event.shiftKey)}>{(step === 1 || step === 4) && index === Math.min(2, colors.length - 1) && <GuidePointer />}</button>
                 <span className="demo-swatch-readout"><code>{swatch}</code>
                   {view === "bands" && <button className="demo-swatch-copy" type="button" title={"Copy " + swatch} aria-label={(copied === swatch ? "Copied " : "Copy ") + swatch} onClick={() => copySwatch(swatch)}>
                     {copied === swatch ? <Check size={11} aria-hidden="true" /> : <Copy size={11} aria-hidden="true" />}
@@ -273,7 +273,7 @@ export default function PalettePanel({
               onBlur={() => setHex(null)} onKeyDown={(event) => { if (event.key === "Enter") applyInput(); if (event.key === "Escape") setHex(null); }} />
           </label>
           <div className="demo-panel-actions" role="group" aria-label="Color tools">
-            <button className="demo-tool" type="button" title="Randomize colors (Shift: stroke)" data-guide={step === 2} onClick={randomize}><Shuffle size={13} aria-hidden="true" /> Random</button>
+            <button className="demo-tool" type="button" title="Randomize colors (Shift: stroke)" data-guide={step === 2} onClick={randomize}><Shuffle size={13} aria-hidden="true" /> Random{step === 2 && <GuidePointer />}</button>
             <button className="demo-tool" type="button" title="Pick color" onClick={() => openDialog("Pick color")}>Pick</button>
             <button className="demo-tool" type="button" title="Extract colors" onClick={() => openDialog("Extract colors")}><Search size={13} aria-hidden="true" /> Extract</button>
             <span className="demo-panel-divider" aria-hidden="true" />

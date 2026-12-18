@@ -1,7 +1,7 @@
 import { Eye, EyeOff, RotateCcw } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import Onboarding, { type OnboardingStep } from "./Onboarding";
+import Onboarding, { GuidePointer, type OnboardingStep } from "./Onboarding";
 import PalettePanel, { type ColorSource, type LabelAction, type LabelGesture } from "./PalettePanel";
 import WelcomeOverlay from "./WelcomeOverlay";
 
@@ -9,16 +9,16 @@ const FRAME_WIDTH = 600;
 const FRAME_HEIGHT = 400;
 
 const INITIAL_LAYERS = [
-  { id: "1", name: "Shape Layer 1", fill: "#A779C2", stroke: "", label: "#6C5CB5", visible: true, shy: false, x: 105, y: 78, width: 160, height: 160, rotation: -9 },
-  { id: "2", name: "Shape Layer 2", fill: "#6888BD", stroke: "", label: "#4A87AD", visible: true, shy: false, x: 337, y: 136, width: 146, height: 146, rotation: 11 },
-  { id: "3", name: "Shape Layer 3", fill: "#69AAB0", stroke: "", label: "#4A9E9B", visible: true, shy: false, x: 185, y: 267, width: 177, height: 74, rotation: -4 },
+  { id: "1", name: "Shape Layer 1", fill: "#7174AE", stroke: "", label: "#6C5CB5", visible: true, shy: false, x: 105, y: 78, width: 160, height: 160, rotation: -9 },
+  { id: "2", name: "Shape Layer 2", fill: "#9BA1DB", stroke: "", label: "#4A87AD", visible: true, shy: false, x: 337, y: 136, width: 146, height: 146, rotation: 11 },
+  { id: "3", name: "Shape Layer 3", fill: "#4F527D", stroke: "", label: "#4A9E9B", visible: true, shy: false, x: 185, y: 267, width: 177, height: 74, rotation: -4 },
 ];
 
 export default function AfterEffectsLayout() {
   const [layers, setLayers] = useState(INITIAL_LAYERS);
   const [selection, setSelection] = useState<string[]>([]);
   const [soloIds, setSoloIds] = useState<string[]>([]);
-  const [background, setBackground] = useState("#1B1921");
+  const [background, setBackground] = useState("#171b2d");
   const [showWelcome, setShowWelcome] = useState(true);
   const [revealed, setRevealed] = useState(false);
   const [step, setStep] = useState<OnboardingStep | null>(null);
@@ -128,7 +128,7 @@ export default function AfterEffectsLayout() {
       <div className="demo" ref={workspaceRef} aria-hidden={!revealed}>
       <header className="demo-header">
         <a className="demo-brand" href="https://aescripts.com/colorflow/" target="_blank" rel="noreferrer">
-          <strong>ColorFlow</strong><span>2.0</span>
+          <strong>ColorFlow</strong><span>2</span>
         </a>
         {step === null && (
           <button className="demo-tool" type="button" onClick={startDemo}>
@@ -136,12 +136,11 @@ export default function AfterEffectsLayout() {
           </button>
         )}
       </header>
-      <div className="demo-guide-slot">{step !== null && <Onboarding step={step} onSkip={() => setStep(null)} />}</div>
       <div className="demo-workspace">
         <section className="demo-card demo-composition" aria-labelledby="demo-composition-title" data-highlight={step === 0 || step === 3}>
           <div className="demo-card-bar">
             <h2 id="demo-composition-title" ref={headingRef} tabIndex={-1}>Composition</h2>
-            <button className="demo-tool" type="button" data-guide={step === 3} onClick={deselect}>Deselect layers</button>
+            <button className="demo-tool" type="button" data-guide={step === 3} onClick={deselect}>Deselect layers{step === 3 && <GuidePointer />}</button>
           </div>
           <div className="demo-stage">
             <div className="demo-canvas" ref={frameRef} style={{ backgroundColor: background }} data-testid="composition">
@@ -170,7 +169,7 @@ export default function AfterEffectsLayout() {
                     height: `${layer.height / FRAME_HEIGHT * 100}%`,
                     transform: `rotate(${layer.rotation}deg)`,
                   }}
-                />
+                >{step === 0 && layer.id === "1" && <GuidePointer />}</button>
               ))}
             </div>
           </div>
@@ -189,6 +188,7 @@ export default function AfterEffectsLayout() {
           onLabelAction={changeLayerActions}
         />
       </div>
+      <div className="demo-guide-slot">{step !== null && <Onboarding step={step} onSkip={() => setStep(null)} />}</div>
       <section className="demo-card demo-timeline" aria-labelledby="demo-timeline-title">
         <header className="demo-card-bar">
           <h2 id="demo-timeline-title">Timeline</h2>
