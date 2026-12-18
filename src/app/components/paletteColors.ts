@@ -1,3 +1,5 @@
+export const SYNTHWAVE_COLORS = ["#101014", "#292A46", "#4F527D", "#7174AE", "#9BA1DB", "#BCC0FA"];
+
 type RGB = { r: number; g: number; b: number };
 type HSV = { h: number; s: number; v: number };
 

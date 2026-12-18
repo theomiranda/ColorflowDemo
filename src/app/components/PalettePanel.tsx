@@ -7,11 +7,11 @@ import {
 } from "lucide-react";
 import { useRef, useState, type ChangeEvent, type MouseEvent } from "react";
 import { GuidePointer, type OnboardingStep } from "./Onboarding";
-import { colorsFromImage, fromHsv, parseHex, toHsv } from "./paletteColors";
+import { colorsFromImage, fromHsv, parseHex, toHsv, SYNTHWAVE_COLORS } from "./paletteColors";
 
 const PALETTES = [
   { id: "nocturne", name: "Nocturne", colors: ["#211728", "#433060", "#6F4C9A", "#A779C2", "#6888BD", "#69AAB0"] },
-  { id: "synthwave", name: "Synthwave", colors: ["#101014", "#292A46", "#4F527D", "#7174AE", "#9BA1DB", "#BCC0FA"] },
+  { id: "synthwave", name: "Synthwave", colors: SYNTHWAVE_COLORS },
   { id: "chromatic", name: "Chromatic Type", colors: ["#FF6B57", "#FFB547", "#F7E56D", "#58C9B9", "#43A7D8", "#6F7CFF", "#B875E8", "#EE6FAD"] },
 ];
 
